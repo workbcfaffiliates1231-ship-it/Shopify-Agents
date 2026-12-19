@@ -1,0 +1,24 @@
+name: Shopify Agent
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "setup or publish"
+        default: "publish"
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      SHOPIFY_STORE: work-bcfaffiliates
+      SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
+      SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
+      MODE: ${{ github.event.inputs.mode || 'publish' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python shopify_agent.py "$MODE"
